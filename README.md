@@ -1,34 +1,18 @@
-# MCv2 EXA 0.1.0
+# MCv2 EXA v0.2.0
 
-An independent Android launcher project for a future ExaGear-style Windows compatibility environment.
+Developer: MASKCRAFTv2
 
-## Current status
+MCv2 EXA is an experimental Android project aiming to provide a low-resource-friendly interface for managing Windows compatibility environments.
 
-This is a **starter launcher**, not a working Windows emulator. It can open Android's document picker and let you select a file. It does not execute `.exe` files yet.
+## What's new in 0.2.0
+- ExaGear-inspired dark container manager UI.
+- Create, select, edit and delete local container profiles.
+- Save display resolution and color-depth preferences locally.
+- Select an EXE document and remember its URI.
+- GitHub Actions debug APK build.
 
-## Build in the cloud
+## Important status
+This version is still a launcher and profile manager. It does **not** include Wine, Box86, a Linux root filesystem, a Windows runtime, or an executable loader. Selecting an EXE only stores the document reference; it does not run the program. Container profiles are settings records, not actual emulated Windows containers.
 
-1. Create a GitHub account if you do not already have one.
-2. Create a new repository named `MCv2-EXA`.
-3. Upload the contents of this project ZIP to the repository root.
-4. Open the repository's **Actions** tab.
-5. Select **Build MCv2 EXA APK** and tap **Run workflow**.
-6. When the run finishes, open it and download the `MCv2-EXA-debug-apk` artifact.
-
-The workflow builds `app-debug.apk`.
-
-## Device target
-
-The Android launcher itself is a normal Android app. ARMv7/x86 compatibility components have not yet been added. The Redmi A3's 3 GB RAM is a significant constraint for running Windows software.
-
-## Next engineering stages
-
-1. Verify the APK installs and launches.
-2. Add a proper file browser and container data model.
-3. Integrate a Linux userspace and Wine.
-4. Evaluate an ARMv7-compatible x86 translation path and graphics/audio support.
-5. Test with small, legally obtained Windows applications.
-
-## Licensing
-
-This starter contains original project code and standard Android/Gradle configuration. Any future third-party engine, driver, Wine build, or compatibility component must be reviewed for its own license and redistribution requirements.
+## Build
+Requires JDK 17 and Gradle 8.9. Run `gradle assembleDebug`.
