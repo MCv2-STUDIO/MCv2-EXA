@@ -25,5 +25,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MCv2-EXA-v0.2.0-debug-apk
+          name: MCv2-EXA-v0.3.0-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk

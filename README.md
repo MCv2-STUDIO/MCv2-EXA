@@ -1,18 +1,18 @@
-# MCv2 EXA v0.2.0
+# MCv2 EXA v0.3.0 — Compatibility Lab
 
-Developer: MASKCRAFTv2
+Android starter project for MASKCRAFTv2. This version adds on-device diagnostics for supported Android ABIs, app process bitness, RAM, available storage and CPU core count. The report can be copied for compatibility testing.
 
-MCv2 EXA is an experimental Android project aiming to provide a low-resource-friendly interface for managing Windows compatibility environments.
-
-## What's new in 0.2.0
-- ExaGear-inspired dark container manager UI.
-- Create, select, edit and delete local container profiles.
-- Save display resolution and color-depth preferences locally.
-- Select an EXE document and remember its URI.
+## Current capabilities
+- Local container profile management (name, resolution, color depth, active profile).
+- Persisted selection of a Windows EXE document (selection only; it is not executed).
+- Device compatibility report.
 - GitHub Actions debug APK build.
 
-## Important status
-This version is still a launcher and profile manager. It does **not** include Wine, Box86, a Linux root filesystem, a Windows runtime, or an executable loader. Selecting an EXE only stores the document reference; it does not run the program. Container profiles are settings records, not actual emulated Windows containers.
+## Not implemented
+No Linux userspace, Wine, Box86/Box64, graphics translation, audio bridge or Windows EXE execution is included. Device diagnostics do not imply that a runtime is installed.
+
+## Architecture note
+The app reports the ABIs actually exposed by Android. A 32-bit ARM device requires a compatible 32-bit ARM runtime path; Box64 is not a substitute for Box86 on ARMv7. The full runtime integration is a separate engineering task and must be validated on the target device.
 
 ## Build
-Requires JDK 17 and Gradle 8.9. Run `gradle assembleDebug`.
+Open the repository's **Actions** tab and run **Build MCv2 EXA APK**, or push to `main` to trigger the workflow.

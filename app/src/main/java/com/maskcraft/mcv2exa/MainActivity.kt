@@ -1,17 +1,22 @@
 package com.maskcraft.mcv2exa
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
+import android.os.Environment
+import android.os.StatFs
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("mcv2exa", MODE_PRIVATE) }
@@ -54,7 +59,7 @@ class MainActivity : Activity() {
         }
         header.addView(logo, LinearLayout.LayoutParams(0, -2, 1f))
         val version = TextView(this).apply {
-            text = "VERSION 0.2.0\nARM-FOCUSED PROJECT"
+            text = "VERSION 0.3.0\nCOMPATIBILITY LAB"
             textSize = 10f
             setTextColor(muted)
             gravity = Gravity.END
@@ -64,7 +69,7 @@ class MainActivity : Activity() {
         content.addView(label("WINDOWS COMPATIBILITY ENVIRONMENT", 10f, muted).also { it.setPadding(0, dp(8), 0, dp(18)) })
 
         val status = TextView(this).apply {
-            text = "DEVELOPMENT BUILD  •  CONTAINER PROFILES AVAILABLE"
+            text = "COMPATIBILITY LAB  •  DEVICE DIAGNOSTICS AVAILABLE"
             textSize = 11f
             setTextColor(0xFF9BD7FF.toInt())
             setPadding(dp(13), dp(12), dp(13), dp(12))
@@ -86,6 +91,13 @@ class MainActivity : Activity() {
         exeCard.addView(actionButton("CHOOSE EXE FILE") { chooseExe() })
         exeCard.addView(label("Selection only: this build cannot run EXE files yet.", 11f, muted).also { it.setPadding(0, dp(9), 0, 0) })
         content.addView(exeCard, marginParams(top = 8))
+
+        content.addView(sectionTitle("COMPATIBILITY LAB"), marginParams(top = 22))
+        val diagnostics = card()
+        diagnostics.addView(label("Device and runtime checks", 15f, white, true))
+        diagnostics.addView(label("Inspect Android ABI, process bitness, memory and available storage before selecting a compatible runtime.", 12f, muted).also { it.setPadding(0, dp(7), 0, dp(10)) })
+        diagnostics.addView(actionButton("RUN DEVICE CHECK") { showDeviceDiagnostics() })
+        content.addView(diagnostics, marginParams(top = 8))
 
         content.addView(sectionTitle("PROJECT STATUS"), marginParams(top = 22))
         val info = card()
@@ -198,6 +210,55 @@ class MainActivity : Activity() {
             }
             buildHome()
         }
+    }
+
+    private fun showDeviceDiagnostics() {
+        val abis = Build.SUPPORTED_ABIS?.toList().orEmpty()
+        val abiText = if (abis.isEmpty()) "Not reported" else abis.joinToString("\n")
+        val is64Bit = if (Build.VERSION.SDK_INT >= 23) android.os.Process.is64Bit() else false
+        val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        val memory = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        val totalRamMb = memory.totalMem / (1024L * 1024L)
+        val availableRamMb = memory.availMem / (1024L * 1024L)
+        val storage = StatFs(filesDir.absolutePath)
+        val freeStorageMb = storage.availableBytes / (1024L * 1024L)
+        val arm32 = abis.any { it.equals("armeabi-v7a", true) }
+        val arm64 = abis.any { it.equals("arm64-v8a", true) }
+        val translationNote = when {
+            arm64 -> "64-bit ARM ABI is available. A compatible x86 translation runtime still needs to be integrated and tested."
+            arm32 -> "32-bit ARM ABI detected. Box86-style 32-bit translation is the relevant research path; Box64 is not the target for this ABI."
+            else -> "No supported ARM ABI was identified automatically. Runtime compatibility needs manual investigation."
+        }
+        val report = """
+            Android version: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
+            Device: ${Build.MANUFACTURER} ${Build.MODEL}
+            Supported ABIs:
+            $abiText
+            App process: ${if (is64Bit) "64-bit" else "32-bit"}
+            Total RAM: ${totalRamMb} MB
+            Available RAM now: ${availableRamMb} MB
+            Free app-storage volume: ${freeStorageMb} MB
+            CPU cores: ${Runtime.getRuntime().availableProcessors()}
+
+            COMPATIBILITY NOTES
+            $translationNote
+
+            ENGINE STATUS
+            Wine: not integrated
+            x86 translation: not integrated
+            Linux userspace: not integrated
+            EXE launching: not available
+        """.trimIndent()
+        AlertDialog.Builder(this)
+            .setTitle("MCv2 EXA device report")
+            .setMessage(report)
+            .setPositiveButton("COPY REPORT") { _, _ ->
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("MCv2 EXA diagnostics", report))
+                Toast.makeText(this, "Device report copied", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("CLOSE", null)
+            .show()
     }
 
     private fun readContainers(): JSONArray = runCatching { JSONArray(prefs.getString("containers", "[]")) }.getOrElse { JSONArray() }
